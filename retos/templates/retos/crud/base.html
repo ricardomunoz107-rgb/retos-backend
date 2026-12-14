@@ -20,6 +20,11 @@
             <a class="nav-link" href="{% url 'gestion-reto-list' %}">Retos</a>
             <a class="nav-link" href="{% url 'gestion-reto-resuelto-list' %}">Resueltos</a>
             <a class="nav-link" href="{% url 'gestion-envio-list' %}">Envíos</a>
+            {% if user.is_staff %}
+                <a class="nav-link" href="{% url 'admin-swagger' %}">Swagger API</a>
+                <a class="nav-link" href="{% url 'admin-redoc' %}">ReDoc API</a>
+                <a class="nav-link" href="{% url 'admin-swagger-json' %}">OpenAPI JSON</a>
+            {% endif %}
             {% if user.is_authenticated %}
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}

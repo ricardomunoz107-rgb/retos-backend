@@ -223,6 +223,8 @@ usuarios con acceso al Django Admin, desde la sección **Documentación API** de
 
 Los tres endpoints requieren un usuario con permisos de personal (`is_staff`);
 las rutas públicas anteriores ya no están habilitadas.
+Los enlaces a Swagger, ReDoc y OpenAPI JSON también aparecen en la barra
+superior de las pantallas de gestión para usuarios con permisos de personal.
 
 Antes de ejecutar la evaluación, instala las dependencias, crea el entorno y
 migra la base:

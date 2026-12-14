@@ -196,8 +196,24 @@ class CRUDPageTests(TestCase):
         self.assertContains(admin_home, "Documentación API")
         self.assertContains(admin_home, reverse("admin-swagger"))
         self.assertContains(admin_home, reverse("admin-redoc"))
+        self.assertContains(admin_home, reverse("admin-swagger-json"))
         self.assertTrue(Group.objects.filter(name="Gestores").exists())
         self.assertTrue(Group.objects.filter(name="Participantes").exists())
+
+        management_page = self.client.get(reverse("gestion-categoria-list"))
+        self.assertEqual(management_page.status_code, 200)
+        self.assertContains(management_page, reverse("admin-swagger"))
+        self.assertContains(management_page, reverse("admin-redoc"))
+        self.assertContains(management_page, reverse("admin-swagger-json"))
+
+        manager = get_user_model().objects.create_user(username="group-manager")
+        manager.groups.add(Group.objects.get(name="Gestores"))
+        self.client.force_login(manager)
+        manager_page = self.client.get(reverse("gestion-categoria-list"))
+        self.assertEqual(manager_page.status_code, 200)
+        self.assertNotContains(manager_page, reverse("admin-swagger"))
+        self.assertNotContains(manager_page, reverse("admin-redoc"))
+        self.assertNotContains(manager_page, reverse("admin-swagger-json"))
 
     def test_all_entities_require_login_and_model_permissions(self):
         self.client.logout()
