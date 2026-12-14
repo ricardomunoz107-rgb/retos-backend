@@ -184,14 +184,17 @@ class CRUDPageTests(TestCase):
         self.assertEqual(self.client.get(reverse("admin-swagger")).status_code, 403)
         self.assertEqual(self.client.get(reverse("admin-redoc")).status_code, 403)
         self.assertEqual(self.client.get(reverse("admin-swagger-json")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("gestion-swagger")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("gestion-redoc")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("gestion-openapi-json")).status_code, 403)
         self.assertEqual(self.client.get("/swagger/").status_code, 404)
         self.assertEqual(self.client.get("/redoc/").status_code, 404)
         self.client.force_login(self.admin)
-        swagger_response = self.client.get(reverse("admin-swagger"))
+        swagger_response = self.client.get(reverse("gestion-swagger"))
         self.assertEqual(swagger_response.status_code, 200)
-        self.assertContains(swagger_response, "/admin/swagger.json")
-        self.assertEqual(self.client.get(reverse("admin-redoc")).status_code, 200)
-        schema_response = self.client.get(reverse("admin-swagger-json"))
+        self.assertContains(swagger_response, "/gestion/openapi.json")
+        self.assertEqual(self.client.get(reverse("gestion-redoc")).status_code, 200)
+        schema_response = self.client.get(reverse("gestion-openapi-json"))
         self.assertEqual(schema_response.status_code, 200)
         self.assertContains(schema_response, "basePath: /api")
         for api_path in (
@@ -202,28 +205,29 @@ class CRUDPageTests(TestCase):
         ):
             with self.subTest(api_path=api_path):
                 self.assertContains(schema_response, api_path)
+        self.assertEqual(self.client.get(reverse("admin-swagger")).status_code, 200)
         admin_home = self.client.get(reverse("admin:index"))
         self.assertContains(admin_home, "Documentación API")
-        self.assertContains(admin_home, reverse("admin-swagger"))
-        self.assertContains(admin_home, reverse("admin-redoc"))
-        self.assertContains(admin_home, reverse("admin-swagger-json"))
+        self.assertContains(admin_home, reverse("gestion-swagger"))
+        self.assertContains(admin_home, reverse("gestion-redoc"))
+        self.assertContains(admin_home, reverse("gestion-openapi-json"))
         self.assertTrue(Group.objects.filter(name="Gestores").exists())
         self.assertTrue(Group.objects.filter(name="Participantes").exists())
 
         management_page = self.client.get(reverse("gestion-categoria-list"))
         self.assertEqual(management_page.status_code, 200)
-        self.assertContains(management_page, reverse("admin-swagger"))
-        self.assertContains(management_page, reverse("admin-redoc"))
-        self.assertContains(management_page, reverse("admin-swagger-json"))
+        self.assertContains(management_page, reverse("gestion-swagger"))
+        self.assertContains(management_page, reverse("gestion-redoc"))
+        self.assertContains(management_page, reverse("gestion-openapi-json"))
 
         manager = get_user_model().objects.create_user(username="group-manager")
         manager.groups.add(Group.objects.get(name="Gestores"))
         self.client.force_login(manager)
         manager_page = self.client.get(reverse("gestion-categoria-list"))
         self.assertEqual(manager_page.status_code, 200)
-        self.assertNotContains(manager_page, reverse("admin-swagger"))
-        self.assertNotContains(manager_page, reverse("admin-redoc"))
-        self.assertNotContains(manager_page, reverse("admin-swagger-json"))
+        self.assertNotContains(manager_page, reverse("gestion-swagger"))
+        self.assertNotContains(manager_page, reverse("gestion-redoc"))
+        self.assertNotContains(manager_page, reverse("gestion-openapi-json"))
 
     def test_all_entities_require_login_and_model_permissions(self):
         self.client.logout()
@@ -285,9 +289,9 @@ class CRUDPageTests(TestCase):
             "gestion-reto-list",
             "gestion-reto-resuelto-list",
             "gestion-envio-list",
-            "admin-swagger",
-            "admin-redoc",
-            "admin-swagger-json",
+            "gestion-swagger",
+            "gestion-redoc",
+            "gestion-openapi-json",
         ):
             with self.subTest(route_name=route_name):
                 self.assertContains(dashboard, reverse(route_name))
@@ -302,7 +306,7 @@ class CRUDPageTests(TestCase):
         manager_dashboard = self.client.get(reverse("gestion-inicio"))
         self.assertEqual(manager_dashboard.status_code, 200)
         self.assertContains(manager_dashboard, reverse("gestion-categoria-list"))
-        self.assertNotContains(manager_dashboard, reverse("admin-swagger"))
+        self.assertNotContains(manager_dashboard, reverse("gestion-swagger"))
 
     def test_model_forms_create_update_and_confirm_deletion_for_every_entity(self):
         category_data = {

@@ -32,6 +32,9 @@ schema_view = get_schema_view(
 )
 
 urlpatterns = [
+    path("gestion/swagger/", schema_view.with_ui("swagger", cache_timeout=0), name="gestion-swagger"),
+    path("gestion/redoc/", schema_view.with_ui("redoc", cache_timeout=0), name="gestion-redoc"),
+    path("gestion/openapi.json", schema_view.without_ui(cache_timeout=0), name="gestion-openapi-json"),
     path("admin/swagger/", schema_view.with_ui("swagger", cache_timeout=0), name="admin-swagger"),
     path("admin/redoc/", schema_view.with_ui("redoc", cache_timeout=0), name="admin-redoc"),
     path("admin/swagger.json", schema_view.without_ui(cache_timeout=0), name="admin-swagger-json"),

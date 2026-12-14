@@ -214,16 +214,16 @@ Las operaciones públicas de lectura permanecen disponibles donde lo indica
 `DjangoModelPermissionsOrAnonReadOnly`; las operaciones de escritura requieren
 los permisos Django asociados al modelo.
 
-La documentación OpenAPI generada por `drf-yasg` está disponible solo para
-usuarios con acceso al Django Admin, desde la sección **Documentación API** de
-`/admin/`:
+La documentación OpenAPI generada por `drf-yasg` está disponible desde el panel
+`/gestion/` para usuarios con permisos de personal (`is_staff`):
 
-- `/admin/swagger/`: interfaz Swagger.
-- `/admin/redoc/`: interfaz ReDoc.
-- `/admin/swagger.json`: documento OpenAPI JSON.
+- `/gestion/swagger/`: interfaz Swagger.
+- `/gestion/redoc/`: interfaz ReDoc.
+- `/gestion/openapi.json`: documento OpenAPI JSON.
 
 Los tres endpoints requieren un usuario con permisos de personal (`is_staff`);
-las rutas públicas anteriores ya no están habilitadas.
+las rutas públicas anteriores ya no están habilitadas. Las rutas antiguas bajo
+`/admin/` siguen disponibles por compatibilidad.
 Los enlaces a Swagger, ReDoc y OpenAPI JSON aparecen en el panel `/gestion/` y
 en la barra superior de las pantallas de gestión para usuarios con permisos de
 personal.

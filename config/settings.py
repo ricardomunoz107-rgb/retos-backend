@@ -88,10 +88,10 @@ REST_FRAMEWORK = {
     ],
 }
 SWAGGER_SETTINGS = {
-    "SPEC_URL": "/admin/swagger.json",
+    "SPEC_URL": "/gestion/openapi.json",
 }
 REDOC_SETTINGS = {
-    "SPEC_URL": "/admin/swagger.json",
+    "SPEC_URL": "/gestion/openapi.json",
 }
 
 ROOT_URLCONF = 'config.urls'
