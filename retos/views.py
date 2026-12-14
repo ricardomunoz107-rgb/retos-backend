@@ -9,7 +9,14 @@ from django.db.models import Avg, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_POST
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    ListView,
+    TemplateView,
+    UpdateView,
+)
 from rest_framework import permissions, viewsets
 
 from .forms import CategoriaForm, EnvioForm, RetoForm, RetoResueltoForm
@@ -63,6 +70,61 @@ class CRUDPermissionMixin(LoginRequiredMixin, PermissionRequiredMixin):
             return super().get_permission_required()
         opts = self.model._meta
         return [f"{opts.app_label}.{self.permission_action}_{opts.model_name}"]
+
+
+class GestionDashboardView(LoginRequiredMixin, TemplateView):
+    template_name = "retos/crud/dashboard.html"
+    login_url = reverse_lazy("login")
+    sections = (
+        (
+            "Categorías",
+            "retos.view_categoria",
+            "retos.add_categoria",
+            "gestion-categoria-list",
+            "gestion-categoria-create",
+        ),
+        (
+            "Retos",
+            "retos.view_reto",
+            "retos.add_reto",
+            "gestion-reto-list",
+            "gestion-reto-create",
+        ),
+        (
+            "Retos resueltos",
+            "retos.view_retoresuelto",
+            "retos.add_retoresuelto",
+            "gestion-reto-resuelto-list",
+            "gestion-reto-resuelto-create",
+        ),
+        (
+            "Envíos",
+            "retos.view_envio",
+            "retos.add_envio",
+            "gestion-envio-list",
+            "gestion-envio-create",
+        ),
+    )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["management_sections"] = [
+            {
+                "title": title,
+                "can_view": self.request.user.has_perm(view_permission),
+                "can_add": self.request.user.has_perm(add_permission),
+                "list_url_name": list_url_name,
+                "create_url_name": create_url_name,
+            }
+            for (
+                title,
+                view_permission,
+                add_permission,
+                list_url_name,
+                create_url_name,
+            ) in self.sections
+        ]
+        return context
 
 
 class CRUDContextMixin:

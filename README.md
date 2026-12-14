@@ -118,9 +118,10 @@ instalación real, crea una contraseña propia y segura.
 | Retos resueltos | `/gestion/retos-resueltos/` | `/gestion/retos-resueltos/<id>/` | `/gestion/retos-resueltos/nuevo/` | `/api/retos-resueltos/` |
 | Envíos | `/gestion/envios/` | `/gestion/envios/<id>/` | `/gestion/envios/nuevo/` | `/api/envios/` |
 
-Desde cada listado se puede abrir el detalle, editar o eliminar; los enlaces de
-crear y navegación entre entidades están disponibles en las pantallas de gestión.
-La portada pública `/` enlaza a la gestión, que solicita autenticación.
+El panel central de gestión está en `/gestion/`; muestra las secciones que la
+cuenta puede consultar o crear. Desde cada listado se puede abrir el detalle,
+editar o eliminar. La portada pública `/` enlaza a este panel, que solicita
+autenticación.
 
 ## Consultar los datos desde PHP
 
@@ -223,8 +224,9 @@ usuarios con acceso al Django Admin, desde la sección **Documentación API** de
 
 Los tres endpoints requieren un usuario con permisos de personal (`is_staff`);
 las rutas públicas anteriores ya no están habilitadas.
-Los enlaces a Swagger, ReDoc y OpenAPI JSON también aparecen en la barra
-superior de las pantallas de gestión para usuarios con permisos de personal.
+Los enlaces a Swagger, ReDoc y OpenAPI JSON aparecen en el panel `/gestion/` y
+en la barra superior de las pantallas de gestión para usuarios con permisos de
+personal.
 
 Antes de ejecutar la evaluación, instala las dependencias, crea el entorno y
 migra la base:

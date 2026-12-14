@@ -269,6 +269,41 @@ class CRUDPageTests(TestCase):
                 for url in urls:
                     self.assertEqual(self.client.get(url).status_code, 200, url)
 
+    def test_management_dashboard_respects_login_and_shows_permitted_links(self):
+        self.client.logout()
+        login_response = self.client.get(reverse("gestion-inicio"))
+        self.assertRedirects(
+            login_response,
+            f"{reverse('login')}?next={reverse('gestion-inicio')}",
+        )
+
+        self.client.force_login(self.admin)
+        dashboard = self.client.get(reverse("gestion-inicio"))
+        self.assertEqual(dashboard.status_code, 200)
+        for route_name in (
+            "gestion-categoria-list",
+            "gestion-reto-list",
+            "gestion-reto-resuelto-list",
+            "gestion-envio-list",
+            "admin-swagger",
+            "admin-redoc",
+            "admin-swagger-json",
+        ):
+            with self.subTest(route_name=route_name):
+                self.assertContains(dashboard, reverse(route_name))
+
+        no_slash_response = self.client.get("/gestion")
+        self.assertEqual(no_slash_response.status_code, 301)
+        self.assertEqual(no_slash_response.headers["Location"], reverse("gestion-inicio"))
+
+        manager = get_user_model().objects.create_user(username="dashboard-manager")
+        manager.groups.add(Group.objects.get(name="Gestores"))
+        self.client.force_login(manager)
+        manager_dashboard = self.client.get(reverse("gestion-inicio"))
+        self.assertEqual(manager_dashboard.status_code, 200)
+        self.assertContains(manager_dashboard, reverse("gestion-categoria-list"))
+        self.assertNotContains(manager_dashboard, reverse("admin-swagger"))
+
     def test_model_forms_create_update_and_confirm_deletion_for_every_entity(self):
         category_data = {
             "nombre": "Categoría nueva",

@@ -163,6 +163,9 @@ body {
 .crud-panel { padding: clamp(20px, 4vw, 32px); border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 9px 28px rgba(35, 46, 79, .045); }
 .crud-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
 .crud-panel-heading h2 { margin: 0; font-size: 1.05rem; }.crud-panel-heading span { color: var(--muted); font-size: .8rem; }
+.crud-dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 20px; }
+.crud-dashboard-card { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.crud-dashboard-card h3 { margin: 0; font-size: 1rem; }.crud-dashboard-card p { color: var(--muted); font-size: .84rem; line-height: 1.5; }
 .crud-record { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 0; border-bottom: 1px solid var(--line); }.crud-record:last-child { border-bottom: 0; }
 .crud-record-name { color: var(--ink); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }.crud-record-name:hover { color: var(--blue); }
 .crud-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }

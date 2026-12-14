@@ -1,0 +1,63 @@
+{% extends "retos/crud/base.html" %}
+
+{% block title %}Panel de gestión{% endblock %}
+
+{% block content %}
+    <section class="crud-heading">
+        <div>
+            <p class="eyebrow">ADMINISTRACIÓN</p>
+            <h1>Panel de gestión</h1>
+            <p class="crud-description">Accede a tus registros y a las herramientas disponibles para tu cuenta.</p>
+        </div>
+    </section>
+
+    <section class="crud-panel" aria-label="Secciones de gestión">
+        <div class="crud-panel-heading">
+            <h2>Datos del proyecto</h2>
+        </div>
+        <div class="crud-dashboard-grid">
+            {% for section in management_sections %}
+                <article class="crud-dashboard-card">
+                    <h3>{{ section.title }}</h3>
+                    <p>Consulta y administra los registros de esta sección.</p>
+                    <div class="crud-actions">
+                        {% if section.can_view %}
+                            <a class="crud-button primary" href="{% url section.list_url_name %}">Ver registros</a>
+                        {% endif %}
+                        {% if section.can_add %}
+                            <a class="crud-button secondary" href="{% url section.create_url_name %}">Crear</a>
+                        {% endif %}
+                        {% if not section.can_view and not section.can_add %}
+                            <span class="empty-state">No tienes permisos para esta sección.</span>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if user.is_staff %}
+        <section class="crud-panel" aria-label="Documentación de la API">
+            <div class="crud-panel-heading">
+                <h2>Documentación API</h2>
+            </div>
+            <div class="crud-dashboard-grid">
+                <article class="crud-dashboard-card">
+                    <h3>Swagger</h3>
+                    <p>Explora y prueba las operaciones disponibles de la API.</p>
+                    <a class="crud-button primary" href="{% url 'admin-swagger' %}">Abrir Swagger</a>
+                </article>
+                <article class="crud-dashboard-card">
+                    <h3>ReDoc</h3>
+                    <p>Consulta la documentación de la API en formato de referencia.</p>
+                    <a class="crud-button primary" href="{% url 'admin-redoc' %}">Abrir ReDoc</a>
+                </article>
+                <article class="crud-dashboard-card">
+                    <h3>OpenAPI JSON</h3>
+                    <p>Abre o importa el esquema de las rutas de la API.</p>
+                    <a class="crud-button secondary" href="{% url 'admin-swagger-json' %}">Ver esquema</a>
+                </article>
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}
