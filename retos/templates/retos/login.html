@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fc">
+    <title>Iniciar sesión | retos.</title>
+    <link rel="stylesheet" href="{% static 'retos/css/style.css' %}">
+</head>
+<body class="auth-body">
+    <main class="auth-layout">
+        <section class="auth-showcase" aria-label="Plataforma retos">
+            <a class="auth-brand" href="{% url 'home' %}" aria-label="Ir al inicio de retos">
+                <span class="brand-mark">R</span>
+                <span>retos<span class="brand-dot">.</span></span>
+            </a>
+
+            <div class="auth-showcase-copy">
+                <span class="auth-orbit auth-orbit-one"></span>
+                <span class="auth-orbit auth-orbit-two"></span>
+                <div class="auth-visual" aria-hidden="true">
+                    <div class="auth-visual-glow"></div>
+                    <div class="auth-code-card">
+                        <div class="auth-code-top"><i></i><i></i><i></i><span>tu_proximo_reto.py</span></div>
+                        <div class="auth-code-lines">
+                            <span><b>01</b> <em>def</em> aprender():</span>
+                            <span><b>02</b> &nbsp;&nbsp;resolver(<strong>"un reto"</strong>)</span>
+                            <span><b>03</b> &nbsp;&nbsp;<em>return</em> <strong>"crecer"</strong></span>
+                            <span><b>04</b> <i class="auth-cursor"></i></span>
+                        </div>
+                        <span class="auth-code-check" aria-hidden="true">✓</span>
+                    </div>
+                    <div class="auth-floating-tag"><span>✦</span> Un reto a la vez</div>
+                </div>
+                <p class="auth-kicker">TU ESPACIO PARA CRECER</p>
+                <h1>Las buenas ideas empiezan con un <span>reto.</span></h1>
+                <p class="auth-showcase-text">Vuelve a practicar, resolver desafíos y seguir construyendo nuevas habilidades.</p>
+            </div>
+
+            <p class="auth-showcase-footer">Aprender. Resolver. Crecer.</p>
+        </section>
+
+        <section class="auth-main" aria-labelledby="login-title">
+            <div class="auth-form-wrap">
+                <div class="auth-mobile-brand">
+                    <a class="auth-brand" href="{% url 'home' %}" aria-label="Ir al inicio de retos">
+                        <span class="brand-mark">R</span>
+                        <span>retos<span class="brand-dot">.</span></span>
+                    </a>
+                </div>
+                <div class="auth-heading">
+                    <span class="auth-lock" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="5" y="10" width="14" height="11" rx="3"></rect>
+                            <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                            <path d="M12 14v3"></path>
+                        </svg>
+                    </span>
+                    <p class="auth-kicker">ACCESO A TU CUENTA</p>
+                    <h2 id="login-title">Qué bueno verte de nuevo</h2>
+                    <p>Ingresa tus datos para continuar con tus retos.</p>
+                </div>
+
+                {% if form.errors %}
+                    <div class="auth-error" role="alert">
+                        <span aria-hidden="true">!</span>
+                        <p>El usuario o la contraseña no son correctos. Inténtalo otra vez.</p>
+                    </div>
+                {% endif %}
+
+                <form method="post" class="auth-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                    <div class="auth-field">
+                        <label for="id_username">Nombre de usuario</label>
+                        <div class="auth-input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <circle cx="12" cy="8" r="3.5"></circle>
+                                <path d="M5 20a7 7 0 0 1 14 0"></path>
+                            </svg>
+                            <input type="text" name="username" id="id_username" value="{{ form.username.value|default_if_none:'' }}" placeholder="Tu usuario" autocomplete="username" autofocus required>
+                        </div>
+                    </div>
+                    <div class="auth-field">
+                        <label for="id_password">Contraseña</label>
+                        <div class="auth-input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <rect x="5" y="10" width="14" height="11" rx="3"></rect>
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                            </svg>
+                            <input type="password" name="password" id="id_password" placeholder="Tu contraseña" autocomplete="current-password" required>
+                        </div>
+                    </div>
+                    <button class="auth-submit" type="submit">
+                        Iniciar sesión
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </form>
+
+                <div class="auth-secure-note">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="5" y="10" width="14" height="11" rx="3"></rect>
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                    </svg>
+                    <span>Tu acceso está protegido de forma segura</span>
+                </div>
+                <a class="auth-back-link" href="{% url 'home' %}">← Volver al inicio</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+    <div class="module">
+        <table>
+            <caption>Documentación API</caption>
+            <tbody>
+                <tr>
+                    <th scope="row"><a href="{% url 'admin-swagger' %}">Swagger</a></th>
+                    <td>Explorar y probar los endpoints</td>
+                </tr>
+                <tr>
+                    <th scope="row"><a href="{% url 'admin-redoc' %}">ReDoc</a></th>
+                    <td>Consultar la documentación de la API</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {{ block.super }}
+{% endblock %}

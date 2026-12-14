@@ -4,6 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APITestCase
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.contrib.admin.sites import AdminSite
 from django.core.exceptions import PermissionDenied
 
@@ -161,12 +162,49 @@ class CRUDPageTests(TestCase):
         )
         self.client.force_login(self.admin)
 
-    def test_all_entities_have_staff_only_list_detail_create_update_and_delete_views(self):
+    def test_session_login_logout_groups_and_api_docs(self):
+        self.client.logout()
+        login_page = self.client.get(reverse("login"))
+        self.assertEqual(login_page.status_code, 200)
+        self.assertContains(login_page, "Qué bueno verte de nuevo")
+        self.assertContains(login_page, 'class="auth-layout"')
+
+        login_response = self.client.post(
+            reverse("login"),
+            {"username": "crud-admin", "password": "test-password"},
+        )
+        self.assertRedirects(login_response, reverse("home"))
+
+        self.assertEqual(self.client.post(reverse("logout")).status_code, 302)
+        regular_user = get_user_model().objects.create_user(
+            username="docs-viewer",
+            password="test-password",
+        )
+        self.client.force_login(regular_user)
+        self.assertEqual(self.client.get(reverse("admin-swagger")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin-redoc")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin-swagger-json")).status_code, 403)
+        self.assertEqual(self.client.get("/swagger/").status_code, 404)
+        self.assertEqual(self.client.get("/redoc/").status_code, 404)
+        self.client.force_login(self.admin)
+        swagger_response = self.client.get(reverse("admin-swagger"))
+        self.assertEqual(swagger_response.status_code, 200)
+        self.assertContains(swagger_response, "/admin/swagger.json")
+        self.assertEqual(self.client.get(reverse("admin-redoc")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("admin-swagger-json")).status_code, 200)
+        admin_home = self.client.get(reverse("admin:index"))
+        self.assertContains(admin_home, "Documentación API")
+        self.assertContains(admin_home, reverse("admin-swagger"))
+        self.assertContains(admin_home, reverse("admin-redoc"))
+        self.assertTrue(Group.objects.filter(name="Gestores").exists())
+        self.assertTrue(Group.objects.filter(name="Participantes").exists())
+
+    def test_all_entities_require_login_and_model_permissions(self):
         self.client.logout()
         login_response = self.client.get(reverse("gestion-categoria-list"))
         self.assertRedirects(
             login_response,
-            f"{reverse('admin:login')}?next={reverse('gestion-categoria-list')}",
+            f"{reverse('login')}?next={reverse('gestion-categoria-list')}",
         )
         regular_user = get_user_model().objects.create_user(
             username="regular-user",

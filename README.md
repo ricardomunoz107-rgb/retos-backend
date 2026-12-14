@@ -194,6 +194,57 @@ URL del navegador y el terminal donde Django registra la solicitud, la ruta y
 el código HTTP. No uses capturas simuladas: genera las evidencias al ejecutar
 el proyecto.
 
+## Evaluación 4: autenticación, permisos y documentación
+
+La aplicación usa autenticación por sesiones de Django con las rutas:
+
+- `/login/` para iniciar sesión.
+- `/logout/` para cerrar sesión.
+- `/admin/` para administrar usuarios, grupos y permisos.
+
+Las vistas web de gestión usan `LoginRequiredMixin` y
+`PermissionRequiredMixin`. Los permisos se generan por modelo (`view`, `add`,
+`change` y `delete`) y la migración `0008_seed_security_groups` crea los grupos
+`Participantes` y `Gestores`. Asigna usuarios a esos grupos desde Django Admin
+para controlar su acceso sin modificar el código.
+
+La API REST usa autenticación de sesión y autenticación básica en desarrollo.
+Las operaciones públicas de lectura permanecen disponibles donde lo indica
+`DjangoModelPermissionsOrAnonReadOnly`; las operaciones de escritura requieren
+los permisos Django asociados al modelo.
+
+La documentación OpenAPI generada por `drf-yasg` está disponible solo para
+usuarios con acceso al Django Admin, desde la sección **Documentación API** de
+`/admin/`:
+
+- `/admin/swagger/`: interfaz Swagger.
+- `/admin/redoc/`: interfaz ReDoc.
+- `/admin/swagger.json`: documento OpenAPI JSON.
+
+Los tres endpoints requieren un usuario con permisos de personal (`is_staff`);
+las rutas públicas anteriores ya no están habilitadas.
+
+Antes de ejecutar la evaluación, instala las dependencias, crea el entorno y
+migra la base:
+
+```powershell
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver 127.0.0.1:3000
+```
+
+Entrega las evidencias de la evaluación 4 en `evidencias_eva4.pdf`. Conserva
+visible la URL del navegador y el terminal de Django en cada captura. Captura
+al menos:
+
+- Inicio de sesión y cierre de sesión.
+- Acceso autorizado a una vista protegida.
+- Respuesta HTTP 403 para un usuario sin permiso.
+- Administración de grupos y asignación de permisos.
+- Swagger y ReDoc operativos.
+
 ## Repositorio GitHub
 
 El archivo `.gitignore` excluye `.env`, bases de datos locales, archivos

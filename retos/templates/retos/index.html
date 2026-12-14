@@ -16,6 +16,14 @@
         <nav class="top-nav" aria-label="Navegación principal">
             <a class="nav-link" href="{% url 'jugar' %}">Jugar retos</a>
             <a class="nav-link" href="{% url 'gestion-categoria-list' %}">Gestión</a>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="nav-link" type="submit">Cerrar sesión</button>
+                </form>
+            {% else %}
+                <a class="nav-link" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Iniciar sesión</a>
+            {% endif %}
             <a class="nav-link active" href="#desafios">Desafíos</a>
             <span class="status-badge">
                 <span class="status-dot"></span>

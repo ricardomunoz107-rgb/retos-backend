@@ -2,7 +2,8 @@ from urllib.parse import urlencode
 
 from django import forms
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.views import redirect_to_login
 from django.db import transaction
 from django.db.models import Avg, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -47,11 +48,21 @@ class RetoResueltoViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.DjangoModelPermissionsOrAnonReadOnly]
 
 
-class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    login_url = reverse_lazy("admin:login")
+class CRUDPermissionMixin(LoginRequiredMixin, PermissionRequiredMixin):
+    login_url = reverse_lazy("login")
+    raise_exception = True
+    permission_action = ""
 
-    def test_func(self):
-        return self.request.user.is_staff
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path(), str(self.login_url))
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_permission_required(self):
+        if not self.permission_action:
+            return super().get_permission_required()
+        opts = self.model._meta
+        return [f"{opts.app_label}.{self.permission_action}_{opts.model_name}"]
 
 
 class CRUDContextMixin:
@@ -74,8 +85,9 @@ class CRUDContextMixin:
         )
         return context
 
-class CRUDListView(AdminRequiredMixin, ListView):
+class CRUDListView(CRUDPermissionMixin, ListView):
     template_name = "retos/crud/list.html"
+    permission_action = "view"
     ordering = "pk"
 
     def get_queryset(self):
@@ -110,8 +122,9 @@ class CRUDListView(AdminRequiredMixin, ListView):
         return value
 
 
-class CRUDDetailView(AdminRequiredMixin, DetailView):
+class CRUDDetailView(CRUDPermissionMixin, DetailView):
     template_name = "retos/crud/detail.html"
+    permission_action = "view"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -129,22 +142,25 @@ class CRUDDetailView(AdminRequiredMixin, DetailView):
         return context
 
 
-class CRUDCreateView(AdminRequiredMixin, CreateView):
+class CRUDCreateView(CRUDPermissionMixin, CreateView):
     template_name = "retos/crud/form.html"
+    permission_action = "add"
 
     def get_success_url(self):
         return reverse(f"{self.route_prefix}-detail", kwargs={"pk": self.object.pk})
 
 
-class CRUDUpdateView(AdminRequiredMixin, UpdateView):
+class CRUDUpdateView(CRUDPermissionMixin, UpdateView):
     template_name = "retos/crud/form.html"
+    permission_action = "change"
 
     def get_success_url(self):
         return reverse(f"{self.route_prefix}-detail", kwargs={"pk": self.object.pk})
 
 
-class CRUDDeleteView(AdminRequiredMixin, DeleteView):
+class CRUDDeleteView(CRUDPermissionMixin, DeleteView):
     template_name = "retos/crud/confirm_delete.html"
+    permission_action = "delete"
 
     def get_form_class(self):
         return forms.Form

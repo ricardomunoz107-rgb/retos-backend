@@ -6,6 +6,8 @@ from django.urls import path, reverse
 from .models import Categoria, Envio, Reto, RetoResuelto
 from .reportes import obtener_registro_participantes
 
+admin.site.index_template = "admin/retos/index.html"
+
 admin.site.register(Categoria)
 admin.site.register(Reto)
 admin.site.register(Envio)

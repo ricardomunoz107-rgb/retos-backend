@@ -35,9 +35,10 @@ python -m pip install -r requirements.txt
 Si el archivo .env no existe:
 Copy-Item .env.example .env
 
-La plantilla usa SQLite. Para PostgreSQL, configura las variables DB_* en
-.env y ejecuta con psql los scripts\create_database.sql y
-scripts\create_user.sql, en ese orden.
+La plantilla .env.example usa PostgreSQL. Para usar SQLite, configura
+DB_ENGINE=django.db.backends.sqlite3 y DB_NAME=db.sqlite3 en .env. Para
+PostgreSQL, configura las variables DB_* en .env y ejecuta con psql los
+scripts\create_database.sql y scripts\create_user.sql, en ese orden.
 
 6. Preparar la base de datos
 -----------------------------
