@@ -191,7 +191,17 @@ class CRUDPageTests(TestCase):
         self.assertEqual(swagger_response.status_code, 200)
         self.assertContains(swagger_response, "/admin/swagger.json")
         self.assertEqual(self.client.get(reverse("admin-redoc")).status_code, 200)
-        self.assertEqual(self.client.get(reverse("admin-swagger-json")).status_code, 200)
+        schema_response = self.client.get(reverse("admin-swagger-json"))
+        self.assertEqual(schema_response.status_code, 200)
+        self.assertContains(schema_response, "basePath: /api")
+        for api_path in (
+            "/categorias/",
+            "/retos/",
+            "/retos-resueltos/",
+            "/envios/",
+        ):
+            with self.subTest(api_path=api_path):
+                self.assertContains(schema_response, api_path)
         admin_home = self.client.get(reverse("admin:index"))
         self.assertContains(admin_home, "Documentación API")
         self.assertContains(admin_home, reverse("admin-swagger"))
