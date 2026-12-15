@@ -243,15 +243,23 @@ python manage.py createsuperuser
 python manage.py runserver 127.0.0.1:3000
 ```
 
-Entrega las evidencias de la evaluación 4 en `evidencias_eva4.pdf`. Conserva
-visible la URL del navegador y el terminal de Django en cada captura. Captura
-al menos:
+Entrega las evidencias de la evaluación 4 en `evidencias_eva4.pdf`, incluido en
+la raíz del repositorio para descargarlo junto con el código. El documento
+resume los registros de ejecución de Django para autenticación, permisos,
+gestión y documentación, y los códigos HTTP observados al probar las operaciones
+CRUD: GET 200, POST 201, PUT 200 y DELETE 204 en los cuatro recursos de la API.
+Las operaciones de escritura se comprobaron con registros temporales y luego se
+eliminaron. Los registros del PDF son una transcripción de la salida observada,
+no una captura literal del escritorio con la ventana de terminal.
+
+La evidencia incluye:
 
 - Inicio de sesión y cierre de sesión.
 - Acceso autorizado a una vista protegida.
 - Respuesta HTTP 403 para un usuario sin permiso.
 - Administración de grupos y asignación de permisos.
 - Swagger y ReDoc operativos.
+- Respuestas HTTP de lectura, creación, actualización y eliminación en la API.
 
 ## Repositorio GitHub
 
