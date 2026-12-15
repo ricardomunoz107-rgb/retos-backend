@@ -375,15 +375,70 @@ class PracticePageTests(TestCase):
             categoria=self.category,
             respuesta_correcta="5",
         )
+        self.participant_group, _ = Group.objects.get_or_create(name="Participantes")
+        self.participant = get_user_model().objects.create_user(
+            username="Ricardo",
+            password="participant-password",
+        )
+        self.participant.groups.add(self.participant_group)
+        self.client.force_login(self.participant)
+
+    def test_only_authenticated_participants_can_open_practice_pages(self):
+        self.client.logout()
+        game_url = reverse("jugar")
+        challenge_url = reverse("detalle_reto", args=[self.challenge.id])
+        existing_submissions = Envio.objects.count()
+
+        self.assertRedirects(
+            self.client.get(game_url),
+            f"{reverse('login')}?next={game_url}",
+        )
+        self.assertRedirects(
+            self.client.get(challenge_url),
+            f"{reverse('login')}?next={challenge_url}",
+        )
+        response = self.client.post(
+            reverse("resolver_reto", args=[self.challenge.id]),
+            {"usuario": "Ricardo", "codigo_fuente": "print(2 + 3)"},
+        )
+        self.assertRedirects(
+            response,
+            f"{reverse('login')}?next={reverse('resolver_reto', args=[self.challenge.id])}",
+        )
+        self.assertEqual(Envio.objects.count(), existing_submissions)
+
+    def test_participant_can_solve_but_cannot_manage_challenges(self):
+        self.assertFalse(self.participant.is_staff)
+        self.assertFalse(self.participant.is_superuser)
+        self.assertEqual(self.participant.get_all_permissions(), set())
+        self.assertEqual(
+            self.client.get(reverse("gestion-categoria-list")).status_code,
+            403,
+        )
+        self.assertEqual(self.client.get(reverse("jugar")).status_code, 200)
+
+    def test_non_participant_cannot_use_practice_pages(self):
+        manager = get_user_model().objects.create_user(
+            username="manager-without-participant-role",
+            password="manager-password",
+        )
+        manager.groups.add(Group.objects.get(name="Gestores"))
+        self.client.force_login(manager)
+
+        self.assertEqual(self.client.get(reverse("jugar")).status_code, 403)
+        self.assertEqual(
+            self.client.get(reverse("detalle_reto", args=[self.challenge.id])).status_code,
+            403,
+        )
 
     def test_correct_answer_awards_points_once(self):
         url = reverse("resolver_reto", args=[self.challenge.id])
         codigo = "print(2 + 3)"
-        response = self.client.post(url, {"usuario": "Ricardo", "codigo_fuente": codigo})
+        response = self.client.post(url, {"usuario": "SomeoneElse", "codigo_fuente": codigo})
 
         self.assertRedirects(
             response,
-            f"{reverse('detalle_reto', args=[self.challenge.id])}?usuario=Ricardo",
+            reverse("detalle_reto", args=[self.challenge.id]),
             fetch_redirect_response=False,
         )
         resolucion = RetoResuelto.objects.get(usuario="ricardo", reto=self.challenge)
@@ -393,7 +448,7 @@ class PracticePageTests(TestCase):
         self.assertEqual(envio.usuario, "Ricardo")
         self.assertEqual(envio.codigo_fuente, codigo)
 
-        self.client.post(url, {"usuario": "RICARDO", "codigo_fuente": codigo})
+        self.client.post(url, {"usuario": "SomeoneElse", "codigo_fuente": codigo})
 
         self.assertEqual(RetoResuelto.objects.filter(usuario="ricardo", reto=self.challenge).count(), 1)
         self.assertEqual(Envio.objects.filter(reto=self.challenge).count(), 2)
@@ -429,9 +484,10 @@ class PracticePageTests(TestCase):
             puntos_obtenidos=self.challenge.puntos,
         )
 
-        response = self.client.get(reverse("jugar"), {"usuario": "Ricardo"})
+        response = self.client.get(reverse("jugar"), {"usuario": "SomeoneElse"})
 
         self.assertContains(response, "Suma de prueba")
+        self.assertContains(response, "Jugando como Ricardo")
         self.assertContains(response, "10 pts")
         self.assertContains(response, "Reto completado")
         self.assertContains(response, "Fáciles")
@@ -564,6 +620,15 @@ class PracticePageTests(TestCase):
 
 
 class SeededChallengeTests(TestCase):
+    def setUp(self):
+        participant_group, _ = Group.objects.get_or_create(name="Participantes")
+        participant = get_user_model().objects.create_user(
+            username="alumna",
+            password="participant-password",
+        )
+        participant.groups.add(participant_group)
+        self.client.force_login(participant)
+
     def test_play_page_lists_twelve_challenges_across_difficulties(self):
         response = self.client.get(reverse("jugar"))
 
@@ -651,7 +716,7 @@ class SeededChallengeTests(TestCase):
         response = self.client.post(
             reverse("resolver_reto", args=[reto.id]),
             {
-                "usuario": "alumna",
+                "usuario": "SomeoneElse",
                 "codigo_fuente": (
                     "for numero in range(1, 11):\n"
                     "    print(7 * numero)"
@@ -668,6 +733,15 @@ class SeededChallengeTests(TestCase):
 
 
 class DemoCRUDDataTests(TestCase):
+    def setUp(self):
+        participant_group, _ = Group.objects.get_or_create(name="Participantes")
+        participant = get_user_model().objects.create_user(
+            username="demo-participant",
+            password="participant-password",
+        )
+        participant.groups.add(participant_group)
+        self.client.force_login(participant)
+
     def test_demo_categories_submissions_and_resolutions_are_seeded(self):
         self.assertTrue(Categoria.objects.filter(nombre="Estructuras de datos").exists())
         self.assertTrue(Categoria.objects.filter(nombre="Matemática y lógica").exists())

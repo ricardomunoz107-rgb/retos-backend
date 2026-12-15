@@ -1,9 +1,11 @@
-from urllib.parse import urlencode
+from functools import wraps
 
 from django import forms
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Avg, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -125,6 +127,17 @@ class GestionDashboardView(LoginRequiredMixin, TemplateView):
             ) in self.sections
         ]
         return context
+
+
+def participante_required(view_func):
+    @wraps(view_func)
+    @login_required
+    def wrapped(request, *args, **kwargs):
+        if not request.user.groups.filter(name="Participantes").exists():
+            raise PermissionDenied
+        return view_func(request, *args, **kwargs)
+
+    return wrapped
 
 
 class CRUDContextMixin:
@@ -393,15 +406,13 @@ def home(request):
     return render(request, "retos/index.html", contexto)
 
 
+@participante_required
 def jugar(request):
-    usuario = " ".join(request.GET.get("usuario", "").strip().split())[:80]
+    usuario = request.user.get_username()
     retos = Reto.objects.filter(activo=True).select_related("categoria").order_by("id")
-    completados = set()
-    puntos_usuario = 0
-    if usuario:
-        resoluciones = RetoResuelto.objects.filter(usuario=usuario.casefold())
-        completados = set(resoluciones.values_list("reto_id", flat=True))
-        puntos_usuario = resoluciones.aggregate(total=Sum("puntos_obtenidos"))["total"] or 0
+    resoluciones = RetoResuelto.objects.filter(usuario=usuario.casefold())
+    completados = set(resoluciones.values_list("reto_id", flat=True))
+    puntos_usuario = resoluciones.aggregate(total=Sum("puntos_obtenidos"))["total"] or 0
 
     contexto = {
         "retos_por_dificultad": [
@@ -424,13 +435,14 @@ def jugar(request):
     return render(request, "retos/jugar.html", contexto)
 
 
+@participante_required
 def detalle_reto(request, reto_id):
     reto = get_object_or_404(Reto, pk=reto_id, activo=True)
-    usuario = " ".join(request.GET.get("usuario", "").strip().split())[:80]
-    completado = bool(
-        usuario
-        and RetoResuelto.objects.filter(usuario=usuario.casefold(), reto=reto).exists()
-    )
+    usuario = request.user.get_username()
+    completado = RetoResuelto.objects.filter(
+        usuario=usuario.casefold(),
+        reto=reto,
+    ).exists()
     return render(
         request,
         "retos/resolver.html",
@@ -438,27 +450,22 @@ def detalle_reto(request, reto_id):
             "reto": reto,
             "usuario": usuario,
             "completado": completado,
-            "puntos_usuario": (
-                RetoResuelto.objects.filter(usuario=usuario.casefold()).aggregate(
-                    total=Sum("puntos_obtenidos")
-                )["total"]
-                or 0
-                if usuario
-                else 0
-            ),
+            "puntos_usuario": RetoResuelto.objects.filter(
+                usuario=usuario.casefold()
+            ).aggregate(total=Sum("puntos_obtenidos"))["total"]
+            or 0,
         },
     )
 
 
+@participante_required
 @require_POST
 def resolver_reto(request, reto_id):
     reto = get_object_or_404(Reto, pk=reto_id, activo=True)
-    usuario = " ".join(request.POST.get("usuario", "").strip().split())
+    usuario = request.user.get_username()
     codigo = request.POST.get("codigo_fuente", "")
 
-    if not usuario or len(usuario) > 80:
-        messages.error(request, "Escribe un nombre de hasta 80 caracteres antes de enviar.")
-    elif not codigo.strip() or len(codigo) > 2000:
+    if not codigo.strip() or len(codigo) > 2000:
         messages.error(request, "Escribe una solución de hasta 2000 caracteres.")
     else:
         try:
@@ -506,9 +513,7 @@ def resolver_reto(request, reto_id):
             else:
                 messages.error(request, "La salida de tu programa no es la esperada. ¡Inténtalo otra vez!")
 
-    query = urlencode({"usuario": usuario}) if usuario else ""
-    destino = reverse("detalle_reto", args=[reto.id])
-    return redirect(f"{destino}?{query}" if query else destino)
+    return redirect("detalle_reto", reto_id=reto.id)
 
 
 def pagina_error_404(request, exception):

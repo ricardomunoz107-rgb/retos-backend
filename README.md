@@ -80,10 +80,9 @@ directamente a su página de solución. `/jugar/` permite elegir un reto y cada
 reto se resuelve en su propia página. El editor valida un subconjunto restringido
 de Python (variables, operaciones, `if`, `for` con `range()` acotado y funciones
 básicas); no ejecuta código Python arbitrario. Guarda los intentos en `Envio` y
-el puntaje en `RetoResuelto`, con una recompensa por reto y nombre de jugador.
-Doce retos de práctica (cuatro por nivel de dificultad) se cargan automáticamente
-con las migraciones. El nombre es
-un identificador para la tabla de posiciones, no una cuenta autenticada.
+el puntaje en `RetoResuelto`, asociado a la cuenta autenticada del grupo
+`Participantes`. Doce retos de práctica (cuatro por nivel de dificultad) se
+cargan automáticamente con las migraciones.
 Las migraciones `0006_seed_demo_records` y
 `0007_seed_extended_demo_activity` agregan categorías, retos resueltos y envíos
 de ejemplo para que los listados de gestión y el registro público de participantes
@@ -202,6 +201,11 @@ La aplicación usa autenticación por sesiones de Django con las rutas:
 - `/login/` para iniciar sesión.
 - `/logout/` para cerrar sesión.
 - `/admin/` para administrar usuarios, grupos y permisos.
+
+Las rutas de práctica `/jugar/` y `/jugar/<id>/` requieren una cuenta del grupo
+`Participantes`. El progreso se registra con el nombre de la cuenta autenticada;
+no se puede elegir otro nombre desde el formulario. Los participantes pueden
+resolver retos, pero no tienen permisos CRUD de gestión.
 
 Las vistas web de gestión usan `LoginRequiredMixin` y
 `PermissionRequiredMixin`. Los permisos se generan por modelo (`view`, `add`,

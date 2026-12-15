@@ -35,7 +35,7 @@ class Reto(models.Model):
 
 
 class RetoResuelto(models.Model):
-    usuario = models.CharField(max_length=80)
+    usuario = models.CharField(max_length=150)
     reto = models.ForeignKey(Reto, on_delete=models.CASCADE, related_name='resoluciones')
     puntos_obtenidos = models.PositiveIntegerField()
     fecha_resolucion = models.DateTimeField(auto_now_add=True)
@@ -57,7 +57,7 @@ class Envio(models.Model):
     ]
 
     reto = models.ForeignKey(Reto, on_delete=models.CASCADE, related_name='envios')
-    usuario = models.CharField(max_length=80)
+    usuario = models.CharField(max_length=150)
     codigo_fuente = models.TextField()
     lenguaje = models.CharField(max_length=30, default='python')
     estado = models.CharField(max_length=10, choices=ESTADO_CHOICES, default='PENDIENTE')
